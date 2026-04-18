@@ -14,48 +14,67 @@ public partial class LoginPage : ContentPage
         string username = UsernameEntry.Text;
         string password = PasswordEntry.Text;
 
+        if (!await ValidateUsername(username)) return;
+        if (!await ValidatePassword(password)) return;
+        await DisplayAlert("Χ”Χ¦ΧΧ—Χ”", "Χ”ΧªΧ—Χ‘Χ¨Χª Χ‘Χ”Χ¦ΧΧ—Χ”.", "ΧΧ™Χ©Χ•Χ¨");
+    }
+
+    private async Task<bool> ValidateUsername(string username)
+    {
         if (string.IsNullOrWhiteSpace(username))
         {
-            await DisplayAlert("ωβιΰδ", "ωγδ ΰιξιιμ ΰε ων ξωϊξω μΰ ιλεμ μδιεϊ ψιχ.", "ΰιωεψ");
-            return;
+            await DisplayAlert("Χ©Χ’Χ™ΧΧ”", "Χ©Χ“Χ” Χ”ΧΧ©ΧªΧΧ© ΧΧ Χ™Χ›Χ•Χ ΧΧ”Χ™Χ•Χª Χ¨Χ™Χ§.", "ΧΧ™Χ©Χ•Χ¨");
+            return false;
         }
 
         if (username.Length < 3)
         {
-            await DisplayAlert("ωβιΰδ", "ΰιξιιμ ΰε ων ξωϊξω ηιια μδλιμ μτηεϊ 3 ϊεειν.", "ΰιωεψ");
-            return;
+            await DisplayAlert("Χ©Χ’Χ™ΧΧ”", "Χ©Χ Χ”ΧΧ©ΧªΧΧ© Χ—Χ™Χ™Χ‘ ΧΧ”Χ›Χ™Χ ΧΧ¤Χ—Χ•Χª 3 ΧªΧ•Χ•Χ™Χ.", "ΧΧ™Χ©Χ•Χ¨");
+            return false;
         }
 
-        if (username.Contains("@"))
+        bool isEmail = username.Contains("@");
+
+        if (isEmail)
         {
             int atIndex = username.IndexOf("@");
-            if (username.IndexOf(".", atIndex) == -1)
+
+            bool validEmail =
+                atIndex > 0 &&
+                username.IndexOf(".", atIndex) > atIndex + 1;
+
+            if (!validEmail)
             {
-                await DisplayAlert("ωβιΰδ", "δΰιξιιμ ΰιπε ϊχιο (ηρψδ πχεγδ μΰηψ δ-@).", "ΰιωεψ");
-                return;
+                await DisplayAlert("Χ©Χ’Χ™ΧΧ”", "ΧΧ™ΧΧ™Χ™Χ ΧΧ ΧªΧ§Χ™Χ. Χ—Χ™Χ™Χ‘ ΧΧ›ΧΧ•Χ @ Χ•Χ Χ§Χ•Χ“Χ” ΧΧ—Χ¨Χ™.", "ΧΧ™Χ©Χ•Χ¨");
+                return false;
             }
         }
         else
         {
             if (username.Contains(" "))
             {
-                await DisplayAlert("ωβιΰδ", "ων ξωϊξω μΰ ιλεμ μδλιμ ψεεηιν.", "ΰιωεψ");
-                return;
+                await DisplayAlert("Χ©Χ’Χ™ΧΧ”", "Χ©Χ ΧΧ©ΧªΧΧ© ΧΧ Χ™Χ›Χ•Χ ΧΧ”Χ›Χ™Χ Χ¨Χ•Χ•Χ—Χ™Χ.", "ΧΧ™Χ©Χ•Χ¨");
+                return false;
             }
         }
 
+        return true;
+    }
+
+    private async Task<bool> ValidatePassword(string password)
+    {
         if (string.IsNullOrWhiteSpace(password))
         {
-            await DisplayAlert("ωβιΰδ", "ωγδ ριρξδ μΰ ιλεμ μδιεϊ ψιχ.", "ΰιωεψ");
-            return;
+            await DisplayAlert("Χ©Χ’Χ™ΧΧ”", "Χ©Χ“Χ” Χ”Χ΅Χ™Χ΅ΧΧ” ΧΧ Χ™Χ›Χ•Χ ΧΧ”Χ™Χ•Χª Χ¨Χ™Χ§.", "ΧΧ™Χ©Χ•Χ¨");
+            return false;
         }
 
         if (!Regex.IsMatch(password, @"^.{6,}$"))
         {
-            await DisplayAlert("ωβιΰδ", "δριρξδ ηιιαϊ μδιεϊ αΰεψκ ωμ 6 ϊεειν εξςμδ.", "ΰιωεψ");
-            return;
+            await DisplayAlert("Χ©Χ’Χ™ΧΧ”", "Χ΅Χ™Χ΅ΧΧ” Χ—Χ™Χ™Χ‘Χª ΧΧ”Χ™Χ•Χª ΧΧ¤Χ—Χ•Χª 6 ΧªΧ•Χ•Χ™Χ.", "ΧΧ™Χ©Χ•Χ¨");
+            return false;
         }
 
-        await DisplayAlert("δφμηδ", "δπϊεπιν ϊχιπιν, ξϊηαψ μξςψλϊ...", "δξωκ");
+        return true;
     }
 }
